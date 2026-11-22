@@ -3,7 +3,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/Academic-Coursework-lightgrey.svg)]()
-[![Target Grade](https://img.shields.io/badge/Target-Distinction%20(70%2B)-success.svg)]()
+
 
 This repository contains the collaborative codebase and report documentation for **PUSL2099 Coursework 1** (Algorithms for Machine Learning, University of Plymouth / NSBM, Module Leader: Anton Jayakody).
 
