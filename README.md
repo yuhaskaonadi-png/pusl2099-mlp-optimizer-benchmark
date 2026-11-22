@@ -143,13 +143,3 @@ Figures will be exported to `results/plots/` and metric summaries to `results/ta
 
 ---
 
-## 7. Submission Timeline & Key Milestones
-
-| Milestone | Target Date | Status | Description |
-| :--- | :--- | :--- | :--- |
-| **Kickoff & Scaffolding** | Sun 22 Nov 2026 | **Complete** | Repo scaffolding, API contracts, report template & Big-O drafts |
-| **Checkpoint 1** | Fri 27 Nov 2026 | Pending | Full pipeline integration (Data + MLP + 5 Optimizers + Loop) |
-| **Checkpoint 2 (Code Freeze)**| Tue 1 Dec 2026 | Pending | Strict code freeze; final empirical plots, tables & screenshots |
-| **Draft Report Integration** | Thu 3 Dec 2026 | Pending | All members submit section text to Member 6 |
-| **Peer Review** | Fri 4 Dec 2026 | Pending | Cross-member peer reviews, citation checks & AI log audit |
-| **Final Submission** | Sat 5 Dec 2026 | Pending | Final compiled PDF uploaded to DLE before official deadline |
