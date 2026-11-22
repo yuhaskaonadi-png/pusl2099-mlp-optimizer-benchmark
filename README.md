@@ -24,7 +24,7 @@ We build a Multilayer Perceptron (MLP) decision block **from scratch in NumPy** 
 6. [Agreed Code Interfaces](#6-agreed-code-interfaces)
 7. [Setup and Execution](#7-setup-and-execution)
 8. [Timeline and Milestones](#8-timeline-and-milestones)
-9. [Open Questions](#9-open-questions-for-the-module-leader)
+
 
 ---
 
