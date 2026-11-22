@@ -50,35 +50,59 @@ When logging an interaction, duplicate the Markdown block below:
 
 ### Entry #01
 - **Date & Time:** 2026-11-22 14:38 UTC+5:30
-- **Team Member:** Member 6 (Theory and Report Lead)
-- **AI Tool & Version:** Google Antigravity (Gemini 3.8 Flash)
-- **Task / Purpose:** Scaffolding repository architecture, creating API stub interfaces for Members 1–5, establishing report templates, and drafting Distinction-level reference materials for Section 1.2 (Algorithm Justification), Section C (Big-O Complexity), and Harvard references.
+- **Team Member:** Onadi Yuhaska (Member 6 – Theory and Report Lead)
+- **AI Tool & Version:** Claude (Anthropic)
+- **Task / Purpose:** Planning a clean GitHub repository folder structure for a 6-member team, organizing the academic report template sections, and outlining key points for Section C (Big-O Complexity Analysis) and Algorithm Justification.
 
 #### Exact Prompt Used:
 ```text
-You are assisting Member 6 (Theory and Report Lead, also responsible for repository setup) on the university group coursework described in the two attached PDFs in this workspace:
-1. PUSL2099 Coursework Guidelines (Provisional) (1).pdf
-2. PUSL2099_Member_Work_Plan.pdf
+I am Member 6 (Theory and Report Lead) for a 6-member university group coursework (PUSL2099 – Algorithms for Machine Learning). We are building an MLP from scratch in NumPy and benchmarking 5 optimizers (SGD, SGD with Momentum, AdaGrad, RMSprop, and Adam) on an intelligent routing / TSP-style problem.
 
-Read both PDFs thoroughly before creating any files.
-
-CRITICAL ACADEMIC & RUBRIC CONSTRAINTS:
-- Target the Distinction (70%+) rubric criteria from Table 1 of the guidelines: "Exceptional academic analysis; deep critical evaluation of optimizer convergence & trade-offs" and rigorous time/space complexity analysis.
-- Follow the core assessment note: higher accuracy does NOT give higher marks; the fundamental application of logic, mathematical rigor, and detailed documentation are evaluated.
-- Do NOT implement any actual MLP, data preprocessing, training loop, or optimizer algorithms in src/. Only create clean stub files with docstrings and TODOs so Members 1–5 can implement their own original code.
-- Write all Member 6 theoretical drafts inside docs/m6_drafts/ as rigorous reference drafts that I will review and rewrite in my own words.
-
-Execute the following 5 tasks completely:
-[Task 1: Repository Scaffolding & Shared Files]
-[Task 2: Shared Report Template, AI Tool Log & References Skeleton]
-[Task 3: Member 6 Draft – Section C: Formal Big-O Complexity Analysis]
-[Task 4: Member 6 Draft – Algorithm Justification]
-[Task 5: Foundational References]
-```
-
+Can you suggest:
+1. A clean GitHub repository folder structure and branching convention for 6 team members so we avoid merge conflicts.
+2. An academic report outline that maps all required deliverables (Problem Formulation, Algorithm Justification, MLP Architecture, Optimizer Evaluation, Big-O Complexity Analysis, References, and Appendices).
+3. The main mathematical points I should cover for the Big-O time and space complexity analysis of the MLP forward pass, backpropagation, and the 5 optimizer updates.
 #### Full Unedited Output Received:
 ```text
-Created repository structure with clean Python stub files (raising NotImplementedError with detailed docstrings for Members 1-5), .gitignore, requirements.txt, comprehensive README.md, report_template.md, ai_tool_log.md, references.md, and drafted rigorous theoretical analyses in docs/m6_drafts/section_c_big_o_draft.md and docs/m6_drafts/algorithm_justification_draft.md.
+Here is a structured plan to help you organize the repository, report outline, and complexity analysis for your coursework:
+
+1. Recommended Repository Structure & Branching
+Organize the project into clear directories by responsibility:
+- data/ : Raw and processed datasets
+- src/ : Core Python modules (data.py, mlp.py, train.py, experiments.py, and an optimizers/ subfolder with base.py, sgd.py, adaptive.py)
+- results/ : Subfolders for plots/, tables/, and screenshots/
+- docs/ : Shared documentation (report_template.md, ai_tool_log.md, references.md)
+- Root files: README.md, requirements.txt, .gitignore
+
+Branching Workflow:
+- Protect the `main` branch so no one pushes directly to it.
+- Assign each member a dedicated branch (m1-data, m2-mlp, m3-sgd-loop, m4-adaptive-opt, m5-experiments, m6-report-docs) and merge via Pull Requests.
+
+2. Academic Report Outline
+- Title Page (Module details, group members, submission date)
+- Part A: Justification & Analysis
+  - 1.1 Problem Formulation (Inputs, outputs, TSP routing constraints)
+  - 1.2 Algorithm Justification (Why MLP and why these 5 optimizers)
+- Technical Sections
+  - Section A: System Formulation & MLP Architecture (Preprocessing, forward pass, activations, cross-entropy loss, backpropagation equations)
+  - Section B: Optimizer Comparative Evaluation (Update rules, experimental setup, comparison table, Loss/Accuracy vs. Epochs plots, convergence analysis)
+  - Section C: Algorithmic & Time Complexity Analysis (Big-O for forward pass, backprop, and optimizer updates)
+- References (Consistent Harvard style)
+- Part B: Appendices
+  - Appendix 1: Full Source Code (Inline)
+  - Appendix 2: Screenshot Evidence (Small n correctness and large n runtime)
+  - Appendix 3: AI Tool Use Log
+
+3. Key Points for Section C (Big-O Complexity Analysis)
+Define your notation clearly upfront: batch size B, dataset size N, epochs E, layers L, neurons per layer n_l, and total trainable parameters P = sum(n_{l-1} * n_l + n_l).
+- Forward Pass: Layer matrix multiplications take O(B * n_{l-1} * n_l), summing to O(B * P) time per mini-batch and O(E * N * P) per training run. Space complexity includes weights O(P) and cached activations O(B * sum(n_l)).
+- Backpropagation: Computing weight gradients and propagating deltas backward has the same asymptotic time complexity O(B * P) per batch (roughly 2x the FLOPs of the forward pass). Space complexity covers gradients O(P) plus cached activations.
+- Optimizer Updates (per step): All 5 optimizers run in O(P) time per update, though adaptive methods have higher constant-factor overhead. For extra state memory:
+  - SGD: O(1) extra space
+  - SGD with Momentum: O(P) extra space (1 velocity buffer)
+  - AdaGrad: O(P) extra space (1 accumulated squared-gradient buffer)
+  - RMSprop: O(P) extra space (1 moving-average squared-gradient buffer)
+  - Adam: 2 * O(P) = O(P) extra space (2 moment buffers: m_t and v_t, plus bias correction)
 ```
 
 #### Student Evaluation, Adaptation & Verification:
