@@ -243,11 +243,4 @@ Plots are saved to `results/plots/` and summary tables to `results/tables/`. A f
 
 ---
 
-## 9. Open Questions for the Module Leader
 
-- How should the route (TSP) problem connect to the MLP classification network? Our current approach is to predict the next city and build the tour from the predictions.
-- What should the "n=100 sorted output" and "n=100,000 runtime" screenshots show for this task?
-- Exact deadline time, file format and word limit.
-- How is the group mark adjusted for individual contribution?
-
-Record the answers here once received.
