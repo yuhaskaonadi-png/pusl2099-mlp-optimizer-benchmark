@@ -1,79 +1,118 @@
-# PUSL2099 – Algorithms for Machine Learning (Coursework 1)
+# PUSL2099 Algorithms for Machine Learning: Coursework 1
+
 ## Intelligent Routing & Decision System: Multi-Optimizer MLP Benchmark
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/Academic-Coursework-lightgrey.svg)]()
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![NumPy](https://img.shields.io/badge/built%20with-NumPy-013243)
+![Status](https://img.shields.io/badge/status-in%20development-orange)
 
+Group coursework for **PUSL2099 Algorithms for Machine Learning** (University of Plymouth / NSBM). Module Leader: Anton Jayakody.
 
-This repository contains the collaborative codebase and report documentation for **PUSL2099 Coursework 1** (Algorithms for Machine Learning, University of Plymouth / NSBM, Module Leader: Anton Jayakody).
+We build a Multilayer Perceptron (MLP) decision block **from scratch in NumPy** and benchmark five optimization algorithms under identical conditions. We compare convergence behaviour, accuracy, runtime per epoch and algorithmic complexity.
 
-The project develops an **Intelligent Routing & Decision System** using a **Multilayer Perceptron (MLP)** built purely from scratch (NumPy). It benchmarks five fundamental optimization algorithms across identical experimental conditions to critically evaluate convergence behavior, runtime characteristics, and algorithmic complexity.
-
----
-
-## 1. Project Overview & Objectives
-
-- **Core Problem:** Given a spatial routing / Travelling Salesperson (TSP) instance, learn a decision policy that selects the optimal sequence of paths to visit all cities and return to the origin city.
-- **Architectural Implementation:** Fully connected Multilayer Perceptron classification network featuring:
-  - Input Layer matching feature dimensions (spatial coordinates, unvisited city masks, distance vectors).
-  - Non-linear hidden layer(s) with activation functions (ReLU or Sigmoid).
-  - Output Layer producing routing decision probabilities via numerically stable Softmax.
-  - Analytic backpropagation computing exact parameter gradients.
-- **Multi-Optimizer Comparative Benchmark:**
-  1. Standard Stochastic Gradient Descent (**SGD**)
-  2. Stochastic Gradient Descent with Momentum (**SGDMomentum**)
-  3. Adaptive Gradient Algorithm (**AdaGrad**)
-  4. Root Mean Squared Propagation (**RMSprop**)
-  5. Adaptive Moment Estimation (**Adam**)
-- **Empirical Metrics:**
-  - Training and validation loss convergence curves over $N$ epochs.
-  - Final decision classification success rate (test/validation accuracy %).
-  - Training execution time per epoch (high-resolution wall-clock profiling).
+> This is a private coursework repository. All core code in `src/` is our own work. Any external source and any AI tool use is cited or logged (see [Academic Integrity](#4-academic-integrity-and-fair-comparison-rules)).
 
 ---
 
-## 2. Team Member Ownership & Deliverable Matrix
+## Table of Contents
 
-| Member | Primary Role | Code Ownership | Report Section Ownership | Checkpoint / Deliverable |
-| :--- | :--- | :--- | :--- | :--- |
-| **Member 1** | Data Lead | `src/data.py` | Part A (1.1 Problem Formulation), Appendix 2 (Screenshots) | Data cleaning, synthetic generator, split logic, test screenshots ($n=100$, $n=100,000$) |
-| **Member 2** | MLP Lead | `src/mlp.py` | Section A (MLP Mathematical Model & Backprop) | Weight init, forward pass, activation, loss, analytic backprop, gradient checks |
-| **Member 3** | Optimizer Lead A | `src/optimizers/base.py`, `src/optimizers/sgd.py`, `src/train.py` | Section B (SGD & Momentum theory & analysis) | Base optimizer class, SGD, SGDMomentum, shared fair training loop |
-| **Member 4** | Optimizer Lead B | `src/optimizers/adaptive.py` | Section B (AdaGrad, RMSprop, Adam theory & analysis) | AdaGrad, RMSprop, Adam implementations, state buffers |
-| **Member 5** | Experiments Lead | `src/experiments.py` | Section B (Comparison table, combined plots, convergence discussion) | Automated test runner, table exporter, combined Loss & Accuracy curves |
-| **Member 6** | Theory & Report Lead | Repo scaffolding, tests, docs maintenance | Section C (Big-O Complexity), 1.2 (Algorithm Justification), Appendices, Final PDF | Formal Big-O time/space derivations, justification draft, AI log & references curation, final compilation |
-
----
-
-## 3. Git Branching Workflow & Collaboration Protocol
-
-To prevent merge conflicts and preserve an auditable git commit history:
-- **Direct commits to `main` are strictly forbidden.**
-- Each member works exclusively on their designated feature branch:
-  - `m1-data` (Member 1)
-  - `m2-mlp` (Member 2)
-  - `m3-sgd-loop` (Member 3)
-  - `m4-adaptive-opt` (Member 4)
-  - `m5-experiments` (Member 5)
-  - `m6-report-docs` (Member 6)
-- **Pull Request (PR) Policy:**
-  - Merge into `main` only via Pull Request.
-  - A PR must pass review from at least one peer member before merging.
-  - Do not overwrite other members' files.
+1. [Project Overview](#1-project-overview-and-objectives)
+2. [Team and Ownership](#2-team-and-ownership)
+3. [Git Workflow](#3-git-workflow)
+4. [Academic Integrity and Fair Comparison Rules](#4-academic-integrity-and-fair-comparison-rules)
+5. [Repository Structure](#5-repository-structure)
+6. [Agreed Code Interfaces](#6-agreed-code-interfaces)
+7. [Setup and Execution](#7-setup-and-execution)
+8. [Timeline and Milestones](#8-timeline-and-milestones)
+9. [Open Questions](#9-open-questions-for-the-module-leader)
 
 ---
 
-## 4. Academic Integrity & Scientific Rigor (Fair Comparison Rules)
+## 1. Project Overview and Objectives
 
-As established in the coursework assessment criteria (Table 1):
-> **"Higher accuracy of the MLP will not result in higher marks. The fundamental application of the logic behind the work will be ultimately evaluated."**
+**Core problem.** Given the dataset, find the best path that visits all cities once and returns to the starting city (Travelling Salesperson style). An MLP decision block learns which route or class a record should take, for example the next city to visit.
 
-To maintain scientific validity across optimizer evaluations, all experiments must adhere to the **Controlled Comparison Protocol**:
-1. **Identical Initial Weights:** All 5 optimizers must start optimization from an identical cloned parameter dictionary (`model.clone_params()`).
-2. **Fixed Random Seeds:** Use fixed random seeds across dataset shuffling, weight initialization, and mini-batch generation.
-3. **Identical Epoch Counts & Batch Sizes:** Benchmarks must be executed with the exact same epoch count ($E$) and mini-batch size ($B$).
-4. **AI Tool Transparency:** If any AI tool (ChatGPT, Gemini, Copilot, Claude) is used for debugging, code generation, or mathematical derivation, every prompt and full output must be logged in `docs/ai_tool_log.md`.
-5. **Original Core Implementation:** All core algorithm implementations (`src/`) must be demonstrably the students' own work.
+**Architecture** (fully connected MLP):
+
+- **Input layer** matching the feature dimension (e.g. coordinates, unvisited-city mask, distance features).
+- **Hidden layer(s)** (at least one) with a non-linear activation (ReLU or Sigmoid).
+- **Output layer** with a numerically stable Softmax giving route decision probabilities.
+- **Loss:** categorical cross-entropy.
+- **Backpropagation:** analytic gradients, verified by a numerical gradient check.
+
+**Optimizers compared:**
+
+| # | Optimizer | Class name |
+|---|---|---|
+| 1 | Stochastic Gradient Descent | `SGD` |
+| 2 | SGD with Momentum | `SGDMomentum` |
+| 3 | AdaGrad | `AdaGrad` |
+| 4 | RMSprop | `RMSprop` |
+| 5 | Adam | `Adam` |
+
+**Metrics collected per optimizer:**
+
+- Training (and validation) loss per epoch
+- Final classification accuracy (%) on the test/validation set
+- Training time per epoch (wall-clock)
+- Tour quality (tour length compared with a baseline), if used in the final design
+
+**Charts:** combined *Loss vs Epochs* and *Accuracy vs Epochs* for all five optimizers.
+
+> The module marks the logic and the analysis, not the highest accuracy. Document everything.
+
+---
+
+## 2. Team and Ownership
+
+| # | Name | Role | Code | Report section (see `docs/report_template.md`) | Deliverable |
+|---|---|---|---|---|---|
+| 1 | [name] | Data Lead | `src/data.py` | A1 Problem Formulation, A1.3 Preprocessing, B2 Screenshots | Cleaning, synthetic generator, split, screenshots (small n and large n) |
+| 2 | [name] | MLP Lead | `src/mlp.py` | A2.3 MLP Mathematical Model | Init, forward pass, activations, loss, backprop, gradient check |
+| 3 | [name] | Optimizer Lead A | `src/optimizers/base.py`, `src/optimizers/sgd.py`, `src/train.py` | A2.4 / A3.2 (SGD, Momentum) | Base class, SGD, Momentum, shared training loop |
+| 4 | [name] | Optimizer Lead B | `src/optimizers/adaptive.py` | A2.4 / A3.2 (AdaGrad, RMSprop, Adam) | AdaGrad, RMSprop, Adam, state buffers |
+| 5 | [name] | Experiments Lead | `src/experiments.py` | A3 Results and Convergence Analysis | Runner, tables, combined plots |
+| 6 | [name] | Theory and Report Lead | `tests/`, docs, repo maintenance | A2.1 Algorithm Justification, A4 Big-O (code Section C), B1, B3, final PDF | Big-O derivations, references, AI log, final compile and submission |
+
+---
+
+## 3. Git Workflow
+
+1. **No direct commits to `main`.**
+2. Each member works on their own branch:
+
+| Member | Branch |
+|---|---|
+| 1 | `m1-data` |
+| 2 | `m2-mlp` |
+| 3 | `m3-sgd-loop` |
+| 4 | `m4-adaptive-opt` |
+| 5 | `m5-experiments` |
+| 6 | `m6-report-docs` |
+
+3. Merge into `main` only through a **Pull Request** reviewed by at least one other member.
+4. Do not edit another member's files. If you find a bug, tell the owner or open an issue.
+5. Commit small and often, with clear messages, for example `mlp: add softmax cross-entropy`. The history is evidence of individual contribution.
+6. Before opening a PR: code runs, no stray files, comments and docstrings added.
+
+---
+
+## 4. Academic Integrity and Fair Comparison Rules
+
+The assessment criteria state that higher accuracy does not earn higher marks. The application of the logic is what is evaluated. To keep the comparison scientifically valid, every experiment follows this **Controlled Comparison Protocol**:
+
+- **Identical initial weights:** all five optimizers start from a clone of the same parameters (`model.clone_params()`).
+- **Fixed random seeds:** one seed for data shuffling, weight initialisation and mini-batch generation.
+- **Identical settings:** the same number of epochs `E` and the same batch size `B` for every optimizer.
+- **Same data splits** for every run.
+- **Fair tuning:** the learning-rate tuning method is the same for all optimizers and is recorded.
+
+**Integrity rules:**
+
+- All core implementations in `src/` must be our own work.
+- Cite every external source (books, papers, websites, code) in `docs/references.md` using one style (Harvard).
+- **AI tool log:** if any AI tool (ChatGPT, Gemini, Copilot, Claude, etc.) is used, record the **full prompt and full output** in `docs/ai_tool_log.md` at the time you use it.
+- Uncited copied code or text is treated as plagiarism.
 
 ---
 
@@ -85,61 +124,130 @@ pusl2099-mlp-optimizer-benchmark/
 ├── README.md
 ├── requirements.txt
 ├── data/
-│   └── .gitkeep                     <- Raw and processed dataset files
+│   └── .gitkeep                      # raw and processed dataset files
 ├── src/
 │   ├── __init__.py
-│   ├── data.py                      <- [M1] Data ingestion, synthetic TSP generator, scaling, splitting
-│   ├── mlp.py                       <- [M2] MLP forward/backward pass, activations, cross-entropy loss
-│   ├── train.py                     <- [M3] Controlled shared training loop with per-epoch profiling
-│   ├── experiments.py               <- [M5] Benchmark coordinator, combined plotting, table export
+│   ├── data.py                       # [M1] loading, synthetic TSP generator, scaling, splitting
+│   ├── mlp.py                        # [M2] forward/backward pass, activations, cross-entropy loss
+│   ├── train.py                      # [M3] shared training loop with per-epoch timing
+│   ├── experiments.py                # [M5] benchmark runner, combined plots, table export
 │   └── optimizers/
 │       ├── __init__.py
-│       ├── base.py                  <- [M3] Base Optimizer abstract class
-│       ├── sgd.py                   <- [M3] SGD and SGD with Momentum
-│       └── adaptive.py              <- [M4] AdaGrad, RMSprop, and Adam
+│       ├── base.py                   # [M3] abstract Optimizer class
+│       ├── sgd.py                    # [M3] SGD and SGDMomentum
+│       └── adaptive.py               # [M4] AdaGrad, RMSprop, Adam
+├── tests/                            # [M6 with owners] gradient check, optimizer unit tests
 ├── results/
-│   ├── plots/                       <- [M5] Generated loss, accuracy, and runtime charts
-│   ├── tables/                      <- [M5] Exported summary comparison tables (CSV, Markdown)
-│   └── screenshots/                 <- [M1] Small-n and large-n execution evidence screenshots
+│   ├── plots/                        # [M5] loss, accuracy and runtime charts
+│   ├── tables/                       # [M5] summary tables (CSV, Markdown)
+│   └── screenshots/                  # [M1] small-n and large-n evidence
 └── docs/
-    ├── report_template.md           <- Master academic report structure with member ownership tags
-    ├── ai_tool_log.md               <- Academic integrity AI usage log
-    ├── references.md                <- Harvard-style academic reference library
+    ├── report_template.md            # master report structure with owner tags
+    ├── ai_tool_log.md                # AI usage log (prompts and full outputs)
+    ├── references.md                 # Harvard-style references
     └── m6_drafts/
-        ├── section_c_big_o_draft.md <- Distinction-level theoretical Big-O derivations
-        └── algorithm_justification_draft.md <- Distinction-level problem & optimizer justification
+        ├── section_c_big_o_draft.md          # Big-O derivations (draft)
+        └── algorithm_justification_draft.md  # problem and optimizer justification (draft)
 ```
 
 ---
 
-## 6. Environment Setup & Execution
+## 6. Agreed Code Interfaces
 
-### 6.1 Prerequisites
-- Python 3.10 or higher.
-- `pip` package manager.
+Everyone codes against these signatures so the parts fit together. Change them only after telling the whole group.
 
-### 6.2 Virtual Environment Setup
+```python
+# src/data.py (M1)
+def get_data(seed: int = 42):
+    """Return X_train, y_train, X_val, y_val, X_test, y_test (NumPy arrays)."""
 
-**On Windows (PowerShell):**
+# src/mlp.py (M2)
+class MLP:
+    def __init__(self, layer_sizes, activation="relu", seed=42): ...
+    def forward(self, X): ...              # returns class probabilities
+    def loss(self, y_hat, y): ...          # categorical cross-entropy
+    def backward(self, y): ...             # returns gradients dict, same keys as params
+    def clone_params(self): ...            # deep copy of parameters
+    def set_params(self, params): ...
+
+# src/optimizers/base.py (M3)
+class Optimizer:
+    def update(self, params: dict, grads: dict) -> None: ...   # same for all 5 optimizers
+
+# src/train.py (M3)
+def train(model, optimizer, data, epochs, batch_size, seed):
+    """Return per-epoch lists: train_loss, val_loss, val_accuracy, epoch_time."""
+```
+
+---
+
+## 7. Setup and Execution
+
+**Requirements:** Python 3.10 or higher and `pip`.
+
+Suggested `requirements.txt`:
+
+```text
+numpy
+matplotlib
+pandas
+pytest
+```
+
+**Windows (PowerShell):**
+
 ```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-**On Linux / macOS (Bash):**
+**Linux / macOS:**
+
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 6.3 Running Experiments (Post Implementation)
-Once Members 1–5 have implemented their modules, execute the benchmarking suite:
+**Run tests** (once modules exist):
+
+```bash
+pytest tests/
+```
+
+**Run the full benchmark** (after Members 1 to 5 finish their modules):
+
 ```bash
 python -m src.experiments
 ```
-Figures will be exported to `results/plots/` and metric summaries to `results/tables/`.
+
+Plots are saved to `results/plots/` and summary tables to `results/tables/`. A fixed seed means the same command gives the same results.
 
 ---
 
+## 8. Timeline and Milestones
+
+| Milestone | Date | Status | Description |
+|---|---|---|---|
+| Kickoff and scaffolding | Sun 22 Nov 2026 | Complete | Repo scaffolding, interfaces, report template, Big-O drafts |
+| Build phase | 23 to 26 Nov | Pending | Data, MLP, 5 optimizers, training loop, experiment script, tests |
+| **Checkpoint 1** | Fri 27 Nov | Pending | Full pipeline working end to end |
+| Experiments | 28 to 30 Nov | Pending | Full runs, learning-rate tuning, final plots and tables, screenshots |
+| **Checkpoint 2 (code freeze)** | Tue 1 Dec | Pending | Only bug fixes after this |
+| Report integration | Thu 3 Dec | Pending | Everyone sends section text to Member 6 |
+| Peer review | Fri 4 Dec | Pending | Cross-review, citation check, AI log audit |
+| **Group submission target** | Sat 5 Dec | Pending | Final PDF uploaded to DLE |
+| Buffer | 6 to 12 Dec | n/a | Emergency use only |
+| Official deadline | 13 Dec 2026 | n/a | Confirm exact time on DLE |
+
+---
+
+## 9. Open Questions for the Module Leader
+
+- How should the route (TSP) problem connect to the MLP classification network? Our current approach is to predict the next city and build the tour from the predictions.
+- What should the "n=100 sorted output" and "n=100,000 runtime" screenshots show for this task?
+- Exact deadline time, file format and word limit.
+- How is the group mark adjusted for individual contribution?
+
+Record the answers here once received.
