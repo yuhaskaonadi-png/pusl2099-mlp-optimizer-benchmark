@@ -68,7 +68,7 @@ flowchart LR
 - **Failure Mode in Deep Architectures:** SGD uses a single, global scalar learning rate $\eta$ across all $P$ coordinates. In regions where the Hessian matrix $\nabla^2 \mathcal{L}(\theta)$ has a large condition number $\kappa = \lambda_{\max} / \lambda_{\min} \gg 1$ (ill-conditioned ravines), the gradient vector points almost perpendicularly to the direction of the minimum. Consequently, SGD oscillates wildly across the steep canyon walls while making frustratingly slow progress along the valley floor.
 
 ### 2.2 Stochastic Gradient Descent with Classical Momentum
-- **Mathematical Form:** $v_{t+1} = \beta v_t + \eta g_t, \quad \theta_{t+1} = \theta_t - v_{t+1}$.
+- **Mathematical Form:**$v_{t+1} = \beta v_t + g_t, \quad \theta_{t+1} = \theta_t - \eta v_{t+1}$.
 - **Theoretical Role:** Polyak's Heavy Ball method (Polyak, 1964; Qian, 1999) models optimization as a physical particle with mass moving in a potential field.
 - **Curvature Mitigation:** The velocity accumulator $v_t$ calculates an exponentially weighted sum of past gradients. In directions where gradients repeatedly change sign (oscillations across ravine walls), the terms cancel out:
   $$\sum_{\tau=0}^t \beta^{t-\tau} g_\tau \to 0$$
