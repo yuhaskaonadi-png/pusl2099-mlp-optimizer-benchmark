@@ -100,7 +100,7 @@
 - **Standard Stochastic Gradient Descent (SGD) `[M3]`:**
   $$\theta_{t+1} = \theta_t - \eta g_t$$
 - **SGD with Classical Momentum `[M3]`:**
-  $$v_{t+1} = \beta v_t + \eta g_t, \quad \theta_{t+1} = \theta_t - v_{t+1}$$
+  $$v_{t+1} = \beta v_t + g_t, \quad \theta_{t+1} = \theta_t - \eta v_{t+1}$$
 - **AdaGrad (Adaptive Gradient Algorithm) `[M4]`:**
   $$G_{t+1} = G_t + g_t \odot g_t, \quad \theta_{t+1} = \theta_t - \frac{\eta}{\sqrt{G_{t+1}} + \epsilon} \odot g_t$$
 - **RMSprop (Root Mean Squared Propagation) `[M4]`:**
