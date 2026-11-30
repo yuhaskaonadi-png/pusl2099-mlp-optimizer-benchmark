@@ -18,7 +18,9 @@ class MLP:
             seed (int): Random seed for reproducible weight initialization.
         """
         if len(layer_dims) < 2:
-            raise ValueError("layer_dims must contain at least input and output dimensions.")
+            raise ValueError(
+                "layer_dims must contain at least input and output dimensions."
+            )
         if activation not in ("relu", "sigmoid"):
             raise ValueError("activation must be either 'relu' or 'sigmoid'.")
 
@@ -27,7 +29,7 @@ class MLP:
         self.activation_name = activation
         self.seed = seed
 
-        # Parameters and gradients stored as dictionaries for seamless optimizer integration
+        # Parameters and gradients stored as dictionaries for optimizer integration
         self.params = {}
         self.grads = {}
         self.cache = {}
@@ -143,14 +145,16 @@ class MLP:
 
         return A_L
 
-    def compute_loss(self, y_pred, y_true, eps=1e-15):
+    def loss(self, y_pred, y_true, eps=1e-15):
         """
-        Compute Categorical Cross-Entropy loss with numerical smoothing.
+        Categorical Cross-Entropy loss (mean over the batch).
+
+        L = -(1/B) * sum_i sum_k  Y_ik * log(p_ik)
 
         Args:
             y_pred (np.ndarray): Predicted probabilities of shape (B, K).
             y_true (np.ndarray): True labels, one-hot (B, K) or integer indices (B,).
-            eps (float): Smoothing constant to avoid log(0).
+            eps (float): Clipping constant to avoid log(0).
 
         Returns:
             float: Scalar mean cross-entropy loss.
@@ -158,8 +162,10 @@ class MLP:
         Y = self._to_one_hot(y_true)
         B = Y.shape[0]
         y_pred_clipped = np.clip(y_pred, eps, 1.0 - eps)
-        loss = -np.sum(Y * np.log(y_pred_clipped + eps)) / B
-        return float(loss)
+        return float(-np.sum(Y * np.log(y_pred_clipped)) / B)
+
+    # Backward-compatible alias (older code may call compute_loss)
+    compute_loss = loss
 
     def backward(self, y_true):
         """
@@ -177,7 +183,7 @@ class MLP:
         L = self.num_layers
         self.grads = {}
 
-        # Output layer error delta: dL/dZ^[L] = A^[L] - Y
+        # Output layer error delta: dL/dZ^[L] = A^[L] - Y  (Softmax + cross-entropy)
         delta = self.cache[f"A{L}"] - Y
 
         for l in range(L, 0, -1):
@@ -211,7 +217,7 @@ class MLP:
         return float(np.mean(preds == true_indices) * 100.0)
 
     # ------------------------------------------------------------------
-    # Fairness Protocol Utilities (for Member 5 Experiments)
+    # Fairness Protocol Utilities (for the Experiments module)
     # ------------------------------------------------------------------
     def clone_params(self):
         """Return a deep copy of current parameters for identical-init benchmarking."""
@@ -231,7 +237,7 @@ class MLP:
         Returns:
             float: Maximum relative error across all parameters (< 1e-6 indicates pass).
         """
-        y_pred = self.forward(X)
+        self.forward(X)
         analytic_grads = copy.deepcopy(self.backward(y_true))
         max_rel_error = 0.0
 
@@ -244,10 +250,10 @@ class MLP:
                 orig_val = param[idx]
 
                 param[idx] = orig_val + h
-                loss_plus = self.compute_loss(self.forward(X), y_true, eps=0.0)
+                loss_plus = self.loss(self.forward(X), y_true)
 
                 param[idx] = orig_val - h
-                loss_minus = self.compute_loss(self.forward(X), y_true, eps=0.0)
+                loss_minus = self.loss(self.forward(X), y_true)
 
                 param[idx] = orig_val
                 num_grad[idx] = (loss_plus - loss_minus) / (2.0 * h)
@@ -255,9 +261,10 @@ class MLP:
 
             # Relative error
             diff = np.linalg.norm(analytic_grads[key] - num_grad)
-            denom = np.linalg.norm(analytic_grads[key]) + np.linalg.norm(num_grad) + 1e-12
-            rel_error = diff / denom
-            max_rel_error = max(max_rel_error, rel_error)
+            denom = (
+                np.linalg.norm(analytic_grads[key]) + np.linalg.norm(num_grad) + 1e-12
+            )
+            max_rel_error = max(max_rel_error, diff / denom)
 
         return float(max_rel_error)
 
@@ -271,4 +278,7 @@ if __name__ == "__main__":
     for act in ("relu", "sigmoid"):
         model = MLP(layer_dims=[10, 16, 8, 4], activation=act, seed=42)
         err = model.gradient_check(X_dummy, y_dummy)
-        print(f"[{act.upper()}] Max Relative Gradient Error: {err:.2e} -> {'PASS' if err < 1e-6 else 'FAIL'}")
+        print(
+            f"[{act.upper()}] Max Relative Gradient Error: {err:.2e} -> "
+            f"{'PASS' if err < 1e-6 else 'FAIL'}"
+        )
