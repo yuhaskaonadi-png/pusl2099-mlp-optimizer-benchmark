@@ -5,7 +5,6 @@ import pandas as pd
 SYNTHETIC_MIN_DISTANCE = 0.63
 SYNTHETIC_MAX_DISTANCE = 126.8
 
-
 def load_distance_matrix(csv_path):
     """Load and validate a square, symmetric city-distance CSV."""
     frame = pd.read_csv(csv_path, index_col=0)
@@ -35,7 +34,6 @@ def load_distance_matrix(csv_path):
         raise ValueError("At least three cities are required.")
 
     return distances
-
 
 def generate_synthetic_distance_matrix(n_cities, rng, mode="weighted"):
     """Generate a synthetic distance matrix with the same square format.
@@ -70,7 +68,6 @@ def generate_synthetic_distance_matrix(n_cities, rng, mode="weighted"):
     np.fill_diagonal(distances, 0.0)
     return distances.astype(np.float32)
 
-
 def nearest_neighbour_tour(distances, start=0):
     """Build a reference tour by repeatedly visiting the nearest unvisited city.
 
@@ -94,7 +91,6 @@ def nearest_neighbour_tour(distances, start=0):
 
     route.append(int(start))
     return route
-
 
 def make_examples(distances, rng, n_starts=1):
     """Convert one distance matrix into MLP input rows and next-city labels.
