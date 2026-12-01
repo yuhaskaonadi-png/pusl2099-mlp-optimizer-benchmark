@@ -1,5 +1,7 @@
+import os
 import numpy as np
 import pandas as pd
+
 SYNTHETIC_MIN_DISTANCE = 0.63
 SYNTHETIC_MAX_DISTANCE = 126.8
 
@@ -144,6 +146,7 @@ def make_examples(distances, rng, n_starts=1):
     y = np.asarray(target_labels, dtype=np.int64)
     return X, y
 
+
 def _combine_groups(groups, indices, rng):
     """Combine complete city instances, then shuffle their state rows."""
     X = np.concatenate([groups[i][0] for i in indices], axis=0)
@@ -223,7 +226,6 @@ def get_data(
     }
 
     # Keep the supplied real matrix separate for an additional evaluation.
-    # Its labels are still heuristic-generated, not known optimal labels.
     if real_csv_path is not None:
         real_matrix = load_distance_matrix(real_csv_path)
         if real_matrix.shape[0] != n_cities:
@@ -246,12 +248,20 @@ def get_data(
 
 
 if __name__ == "__main__":
-    # Quick check using the uploaded 100-city file.
+    csv_candidate = None
+    for path in (
+        "data/tsp_data_100_distance_matrix.csv",
+        "tsp_data_100_distance_matrix.csv",
+    ):
+        if os.path.exists(path):
+            csv_candidate = path
+            break
+
     dataset = get_data(
         n_cities=100,
         n_instances=50,
         seed=42,
-        real_csv_path="tsp_data_100_distance_matrix.csv",
+        real_csv_path=csv_candidate,
     )
 
     for split_name in ("train", "val", "test"):
@@ -261,4 +271,5 @@ if __name__ == "__main__":
 
     print("Input dimension:", dataset["input_dim"])
     print("Number of output classes:", dataset["num_classes"])
-    print("Real-data examples:", dataset["X_real"].shape)
+    if "X_real" in dataset:
+        print("Real-data examples:", dataset["X_real"].shape)
