@@ -1,0 +1,33 @@
+{
+  "layer_dims": [
+    400,
+    64,
+    32,
+    100
+  ],
+  "activation": "relu",
+  "epochs": 50,
+  "batch_size": 32,
+  "seeds": [
+    42,
+    100,
+    2026
+  ],
+  "learning_rates": {
+    "SGD": 0.01,
+    "SGDMomentum": 0.001,
+    "AdaGrad": 0.005,
+    "RMSprop": 0.01,
+    "Adam": 0.01
+  },
+  "lr_tuned": true,
+  "lr_grid": [
+    0.1,
+    0.05,
+    0.01,
+    0.005,
+    0.001
+  ],
+  "tune_epochs": 50,
+  "dummy_data": false
+}
