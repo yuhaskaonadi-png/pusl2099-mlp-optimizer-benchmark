@@ -41,7 +41,7 @@ DEFAULT_LRS = {
     "Adam": 0.001,
 }
 
-LR_GRID = (0.1, 0.05, 0.01, 0.005, 0.001)
+LR_GRID = (0.1, 0.05, 0.01, 0.005, 0.001, 0.0005, 0.0001)
 
 
 # ----------------------------------------------------------------------
@@ -79,11 +79,13 @@ def make_dummy_data(seed=42, n=1200, n_features=20, n_classes=5):
     )
 
 
-def load_real_data(n_cities, n_instances, data_seed, n_starts=1):
+def load_real_data(n_cities, n_instances, data_seed, n_starts=1,
+                   mode="weighted", label_method="nn"):
     """Tuple (X_train, y_train, X_val, y_val, X_test, y_test) from Member 1."""
     from src.data import get_data_tuple
     return get_data_tuple(n_cities=n_cities, n_instances=n_instances, seed=data_seed,
-                          n_starts_per_instance=n_starts)
+                          n_starts_per_instance=n_starts,
+                          synthetic_mode=mode, label_method=label_method)
 
 
 # ----------------------------------------------------------------------
@@ -309,10 +311,14 @@ def main():
     p.add_argument("--tune-epochs", type=int, default=20)
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--seeds", type=int, nargs="+", default=[42, 100, 2026])
-    p.add_argument("--n-cities", type=int, default=100)
-    p.add_argument("--n-instances", type=int, default=50)
+    p.add_argument("--n-cities", type=int, default=20)
+    p.add_argument("--n-instances", type=int, default=300)
     p.add_argument("--n-starts", type=int, default=1,
                    help="start cities per instance (more = more training rows)")
+    p.add_argument("--mode", default="weighted", choices=["weighted", "euclidean"],
+                   help="synthetic distance matrix type")
+    p.add_argument("--label-method", default="nn", choices=["nn", "two_opt"],
+                   help="reference tour that provides the labels")
     p.add_argument("--activation", default="relu", choices=["relu", "sigmoid"])
     p.add_argument("--out-dir", default="results")
     args = p.parse_args()
@@ -327,7 +333,8 @@ def main():
         layer_dims = [data[0].shape[1], 32, 16, n_classes]
     else:
         data = load_real_data(args.n_cities, args.n_instances, data_seed=42,
-                              n_starts=args.n_starts)
+                              n_starts=args.n_starts, mode=args.mode,
+                              label_method=args.label_method)
         layer_dims = [data[0].shape[1], 64, 32, args.n_cities]
 
     print(f"Architecture: {layer_dims} | activation: {args.activation}")
