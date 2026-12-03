@@ -4,38 +4,37 @@
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![NumPy](https://img.shields.io/badge/built%20with-NumPy-013243)
-![Status](https://img.shields.io/badge/status-in%20development-orange)
+![Tests](https://img.shields.io/badge/tests-22%20passed-brightgreen)
+![Status](https://img.shields.io/badge/status-complete-brightgreen)
 
 Group coursework for **PUSL2099 Algorithms for Machine Learning** (University of Plymouth / NSBM). Module Leader: Anton Jayakody.
 
-We build a Multilayer Perceptron (MLP) decision block **from scratch in NumPy** and benchmark five optimization algorithms under identical conditions. We compare convergence behaviour, accuracy, runtime per epoch and algorithmic complexity.
-
-> This is a private coursework repository. All core code in `src/` is our own work. Any external source and any AI tool use is cited or logged (see [Academic Integrity](#4-academic-integrity-and-fair-comparison-rules)).
+We build a Multilayer Perceptron (MLP) decision block **from scratch in NumPy** and benchmark five optimization algorithms under identical conditions. We compare convergence behaviour, accuracy, runtime per epoch, and algorithmic complexity.
 
 ---
 
 ## Table of Contents
 
-1. [Project Overview](#1-project-overview-and-objectives)
+1. [Project Overview and Objectives](#1-project-overview-and-objectives)
 2. [Team and Ownership](#2-team-and-ownership)
 3. [Git Workflow](#3-git-workflow)
 4. [Academic Integrity and Fair Comparison Rules](#4-academic-integrity-and-fair-comparison-rules)
 5. [Repository Structure](#5-repository-structure)
 6. [Agreed Code Interfaces](#6-agreed-code-interfaces)
 7. [Setup and Execution](#7-setup-and-execution)
-8. [Timeline and Milestones](#8-timeline-and-milestones)
-
+8. [Benchmark Results & Visuals](#8-benchmark-results--visuals)
+9. [Timeline and Milestones](#9-timeline-and-milestones)
 
 ---
 
 ## 1. Project Overview and Objectives
 
-**Core problem.** Given the dataset, find the best path that visits all cities once and returns to the starting city (Travelling Salesperson style). An MLP decision block learns which route or class a record should take, for example the next city to visit.
+**Core problem.** Given the dataset, find the best path that visits all cities once and returns to the starting city (Travelling Salesperson style). An MLP decision block learns which route or class a record should take, specifically predicting the next city to visit.
 
 **Architecture** (fully connected MLP):
 
-- **Input layer** matching the feature dimension (e.g. coordinates, unvisited-city mask, distance features).
-- **Hidden layer(s)** (at least one) with a non-linear activation (ReLU or Sigmoid).
+- **Input layer** matching the feature dimension (coordinates, unvisited-city mask, distance features).
+- **Hidden layer(s)** with a non-linear activation (ReLU or Sigmoid).
 - **Output layer** with a numerically stable Softmax giving route decision probabilities.
 - **Loss:** categorical cross-entropy.
 - **Backpropagation:** analytic gradients, verified by a numerical gradient check.
@@ -55,11 +54,11 @@ We build a Multilayer Perceptron (MLP) decision block **from scratch in NumPy** 
 - Training (and validation) loss per epoch
 - Final classification accuracy (%) on the test/validation set
 - Training time per epoch (wall-clock)
-- Tour quality (tour length compared with a baseline), if used in the final design
+- Tour quality (valid Hamiltonian cycle length compared against Nearest Neighbour, NN + 2-opt, and Random baselines)
 
-**Charts:** combined *Loss vs Epochs* and *Accuracy vs Epochs* for all five optimizers.
+**Charts:** combined *Validation Accuracy vs Epochs*, *Training Loss vs Epochs*, and *Training Time per Epoch* across 3 random seeds (mean ± SD) for all five optimizers.
 
-> The module marks the logic and the analysis, not the highest accuracy. Document everything.
+> The module marks the logic and the analysis, not the highest accuracy. Everything is documented and verified.
 
 ---
 
@@ -67,12 +66,12 @@ We build a Multilayer Perceptron (MLP) decision block **from scratch in NumPy** 
 
 | # | Name | Role | Code | Report section (see `docs/report_template.md`) | Deliverable |
 |---|---|---|---|---|---|
-| 1 | [name] | Data Lead | `src/data.py` | A1 Problem Formulation, A1.3 Preprocessing, B2 Screenshots | Cleaning, synthetic generator, split, screenshots (small n and large n) |
-| 2 | [name] | MLP Lead | `src/mlp.py` | A2.3 MLP Mathematical Model | Init, forward pass, activations, loss, backprop, gradient check |
-| 3 | [name] | Optimizer Lead A | `src/optimizers/base.py`, `src/optimizers/sgd.py`, `src/train.py` | A2.4 / A3.2 (SGD, Momentum) | Base class, SGD, Momentum, shared training loop |
-| 4 | [name] | Optimizer Lead B | `src/optimizers/adaptive.py` | A2.4 / A3.2 (AdaGrad, RMSprop, Adam) | AdaGrad, RMSprop, Adam, state buffers |
-| 5 | [name] | Experiments Lead | `src/experiments.py` | A3 Results and Convergence Analysis | Runner, tables, combined plots |
-| 6 | [name] | Theory and Report Lead | `tests/`, docs, repo maintenance | A2.1 Algorithm Justification, A4 Big-O (code Section C), B1, B3, final PDF | Big-O derivations, references, AI log, final compile and submission |
+| 1 | Dewli Jayalath | Data & Preprocessing Support | `data/`,`src/data.py`, | A1 Problem Formulation, A1.3 Preprocessing | Dataset sourcing and initial validation |
+| 2 | [Member 2 Name] | MLP Lead | `src/mlp.py` | A2.3 MLP Mathematical Model | Init, forward pass, activations, loss, backprop, gradient check |
+| 3 | Menaka Hettiarachchi | Optimizer Lead A | `src/optimizers/base.py`, `src/optimizers/sgd.py`, `src/train.py` | A2.4 / A3.2 (SGD, Momentum) | Base class, SGD, Momentum, shared training loop |
+| 4 | Siluni Liyanage | Optimizer Lead B | `src/optimizers/adaptive.py` | A2.4 / A3.2 (AdaGrad, RMSprop, Adam) | AdaGrad, RMSprop, Adam, state buffers |
+| 5 | Onadi Wijenayaka | Experiments Lead | `src/experiments.py` | A3 Results and Convergence Analysis | Runner, tables, combined plots |
+| 6 | Onadi Yuhaska | Project Integration, Data Pipeline, QA & Report Lead | Repo setup, `src/tour_eval.py`, `src/demo.py`, `tests/`, `docs/` | A2.1 Algorithm Justification, A4 Big-O (Section C), B1, B2, B3, Final PDF | End-to-end integration, data & tour evaluation modules, 22-test QA suite, runtime screenshots, Big-O derivations, AI log, final PDF compilation |
 
 ---
 
@@ -102,17 +101,16 @@ We build a Multilayer Perceptron (MLP) decision block **from scratch in NumPy** 
 The assessment criteria state that higher accuracy does not earn higher marks. The application of the logic is what is evaluated. To keep the comparison scientifically valid, every experiment follows this **Controlled Comparison Protocol**:
 
 - **Identical initial weights:** all five optimizers start from a clone of the same parameters (`model.clone_params()`).
-- **Fixed random seeds:** one seed for data shuffling, weight initialisation and mini-batch generation.
-- **Identical settings:** the same number of epochs `E` and the same batch size `B` for every optimizer.
+- **Fixed random seeds:** identical seeds (`1, 2, 3`) for data shuffling, weight initialisation, and mini-batch generation.
+- **Identical settings:** the same number of epochs (`E = 50`) and the same batch size (`B`) for every optimizer.
 - **Same data splits** for every run.
-- **Fair tuning:** the learning-rate tuning method is the same for all optimizers and is recorded.
+- **Fair tuning:** the learning-rate tuning method is identical for all optimizers and logged in `results/tables/lr_tuning_log.csv`.
 
 **Integrity rules:**
 
-- All core implementations in `src/` must be our own work.
-- Cite every external source (books, papers, websites, code) in `docs/references.md` using one style (Harvard).
-- **AI tool log:** if any AI tool (ChatGPT, Gemini, Copilot, Claude, etc.) is used, record the **full prompt and full output** in `docs/ai_tool_log.md` at the time you use it.
-- Uncited copied code or text is treated as plagiarism.
+- All core implementations in `src/` are our own work.
+- Every external source (books, papers, websites) is cited in `docs/references.md` using Harvard style.
+- **AI tool log:** all AI tool usage (prompts and full outputs) is recorded in `docs/ai_tool_log.md`.
 
 ---
 
@@ -124,33 +122,51 @@ pusl2099-mlp-optimizer-benchmark/
 ├── README.md
 ├── requirements.txt
 ├── data/
-│   └── .gitkeep                      # raw and processed dataset files
+│   ├── .gitkeep
+│   └── tsp_data_100_distance_matrix.csv        # provided 100-city TSP distance matrix
 ├── src/
 │   ├── __init__.py
-│   ├── data.py                       # [M1] loading, synthetic TSP generator, scaling, splitting
-│   ├── mlp.py                        # [M2] forward/backward pass, activations, cross-entropy loss
-│   ├── train.py                      # [M3] shared training loop with per-epoch timing
-│   ├── experiments.py                # [M5] benchmark runner, combined plots, table export
+│   ├── data.py                               # [M1] loading, synthetic TSP generator, scaling, splitting
+│   ├── demo.py                               # [M6] end-to-end TSP routing & baseline comparison demo
+│   ├── tour_eval.py                          # [M6] Hamiltonian cycle validator & tour length metrics
+│   ├── mlp.py                                # [M2] forward/backward pass, activations, cross-entropy loss
+│   ├── train.py                              # [M3] shared training loop with per-epoch timing
+│   ├── experiments.py                        # [M5] benchmark runner, combined plots, table export
 │   └── optimizers/
 │       ├── __init__.py
-│       ├── base.py                   # [M3] abstract Optimizer class
-│       ├── sgd.py                    # [M3] SGD and SGDMomentum
-│       └── adaptive.py               # [M4] AdaGrad, RMSprop, Adam
-├── tests/                            # [M6 with owners] gradient check, optimizer unit tests
+│       ├── base.py                           # [M3] abstract Optimizer class
+│       ├── sgd.py                            # [M3] SGD and SGDMomentum
+│       └── adaptive.py                       # [M4] AdaGrad, RMSprop, Adam
+├── tests/
+│   ├── test_adaptive.py                      # unit tests for adaptive optimizer updates
+│   ├── test_adaptive_optimizers.py           # edge-case and state buffer tests
+│   ├── test_data.py                          # dataset, Nearest Neighbour, and 2-opt tests
+│   └── test_optimizers_tiny.py               # convergence tests on small synthetic tasks
 ├── results/
-│   ├── plots/                        # [M5] loss, accuracy and runtime charts
-│   ├── tables/                       # [M5] summary tables (CSV, Markdown)
-│   └── screenshots/                  # [M1] small-n and large-n evidence
+│   ├── plots/
+│   │   ├── accuracy_vs_epochs.png            # validation accuracy curve (mean ± SD, 3 seeds)
+│   │   ├── loss_vs_epochs.png                # cross-entropy loss curve (mean ± SD, 3 seeds)
+│   │   └── time_per_epoch.png                # wall-clock execution time per epoch
+│   ├── tables/
+│   │   ├── comparison_table.csv              # final summary metrics (CSV)
+│   │   ├── comparison_table.md               # final summary metrics (Markdown)
+│   │   ├── epoch_metrics.csv                 # per-epoch training/validation metrics
+│   │   ├── lr_tuning_log.csv                 # learning-rate sweep log
+│   │   └── run_config.json                   # experiment hyperparameters and seed config
+│   └── screenshots/
+│       ├── 01_pytest_passed.png              # terminal evidence: 22/22 unit tests passing
+│       ├── 02_demo_tour_output.png           # terminal evidence: CSV TSP tour generation (n=20)
+│       ├── 03_experiments_run_1.png          # terminal evidence: 5-optimizer benchmark output (part 1)
+│       ├── 03_experiments_run_2.png          # terminal evidence: 5-optimizer benchmark summary (part 2)
+│       ├── 04_runtime_scale.png              # terminal evidence: large-scale runtime (n=50, 1000 instances)
+│       └── 05_n100_output.png                # terminal evidence: full n=100 representative output
 └── docs/
-    ├── report_template.md            # master report structure with owner tags
-    ├── ai_tool_log.md                # AI usage log (prompts and full outputs)
-    ├── references.md                 # Harvard-style references
+    ├── report_template.md                    # master report structure
+    ├── ai_tool_log.md                        # AI usage log (prompts and full outputs)
+    ├── references.md                         # Harvard-style references
     └── m6_drafts/
-        ├── section_c_big_o_draft.md          # Big-O derivations (draft)
-        └── algorithm_justification_draft.md  # problem and optimizer justification (draft)
-```
-
----
+        ├── section_c_big_o_draft.md          # formal Big-O complexity derivations
+        └── algorithm_justification_draft.md  # problem and optimizer justification
 
 ## 6. Agreed Code Interfaces
 
@@ -236,10 +252,10 @@ Plots are saved to `results/plots/` and summary tables to `results/tables/`. A f
 | Experiments | 28 to 30 Nov | Pending | Full runs, learning-rate tuning, final plots and tables, screenshots |
 | **Checkpoint 2 (code freeze)** | Tue 1 Dec | Pending | Only bug fixes after this |
 | Report integration | Thu 3 Dec | Pending | Everyone sends section text to Member 6 |
-| Peer review | Fri 4 Dec | Pending | Cross-review, citation check, AI log audit |
-| **Group submission target** | Sat 5 Dec | Pending | Final PDF uploaded to DLE |
+| Peer review | Fri 5 Dec | Pending | Cross-review, citation check, AI log audit |
+| **Group submission target** | Thurs 10 Dec | Pending | Final PDF uploaded to DLE |
 | Buffer | 6 to 12 Dec | n/a | Emergency use only |
-| Official deadline | 13 Dec 2026 | n/a | Confirm exact time on DLE |
+| Official deadline | 14 Dec 2026 | n/a | Confirm exact time on DLE |
 
 ---
 
